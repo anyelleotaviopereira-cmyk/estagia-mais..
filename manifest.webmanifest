@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "Estagia+",
+  "short_name": "Estagia+",
+  "description": "Sua parceira de primeiro estágio: currículo, vagas e entrevistas.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#170B2B",
+  "theme_color": "#6D28D9",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

@@ -1,0 +1,41 @@
+ESTAGIA+ — PACOTE DE CORREÇÃO PARA NETLIFY
+
+O QUE FOI CORRIGIDO
+- O index.html já chamava /.netlify/functions/api, que é o endereço correto.
+- A função de servidor estava na raiz do repositório. Agora está em netlify/functions/api.mjs.
+- Foi criado netlify.toml para o Netlify localizar a função e publicar a pasta public.
+- Foi incluída a dependência @netlify/blobs usada para salvar as avaliações.
+- A chamada Anthropic usa o cabeçalho x-api-key e a versão estável 2023-06-01.
+- O chat agora mostra uma mensagem de erro mais específica quando o servidor/API falha.
+- Foram incluídos manifest.webmanifest, icon.svg e sw.js para os caminhos usados pelo HTML.
+
+ESTRUTURA DO PROJETO
+public/index.html
+public/manifest.webmanifest
+public/icon.svg
+public/sw.js
+netlify/functions/api.mjs
+netlify.toml
+package.json
+
+IMPORTANTE SOBRE A CHAVE
+Não coloque a chave da Anthropic em nenhum arquivo do projeto e não a envie neste chat.
+Depois de publicar, no painel do Netlify abra:
+Site configuration (ou Project configuration) > Environment variables
+Crie ANTHROPIC_API_KEY com sua chave da Anthropic.
+Opcional: crie ADMIN_PIN para proteger a tela de resultados.
+Opcional: crie CLAUDE_MODEL com claude-sonnet-5-5. Se não criar, esse modelo já é o padrão no código.
+Depois de salvar as variáveis, faça um novo deploy para elas serem aplicadas às funções.
+
+MIGRAÇÃO DO REPOSITÓRIO ATUAL
+1. Na raiz do repositório, crie a pasta public.
+2. Coloque dentro de public o novo index.html, manifest.webmanifest, icon.svg e sw.js deste pacote.
+3. Crie netlify/functions e coloque api.mjs dentro dela.
+4. Coloque netlify.toml e package.json na raiz.
+5. O antigo api.mjs na raiz não será usado; pode removê-lo depois de confirmar que o novo arquivo está no lugar.
+6. Os arquivos antigos manifesto.webmanifest e ícone.svg não são usados pelos novos caminhos; podem ficar temporariamente, mas não são necessários.
+7. Faça commit e aguarde o deploy automático do Netlify.
+
+TESTE
+Abra https://estagia-mais.netlify.app e envie uma mensagem no chat.
+Se aparecer erro de chave, configure ANTHROPIC_API_KEY no Netlify. Se aparecer erro de função, confira se api.mjs está exatamente em netlify/functions/api.mjs.
