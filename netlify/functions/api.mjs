@@ -1,3 +1,4 @@
+import Anthropic from "@anthropic-ai/sdk";
 import { getStore } from "@netlify/blobs";
 import { randomUUID } from "node:crypto";
 
@@ -13,29 +14,17 @@ function json(data, status = 200) {
   });
 }
 
+let anthropic;
+
 async function askClaude({ system, messages, max_tokens = 700 }) {
-  const key = process.env.ANTHROPIC_API_KEY;
-  if (!key) throw new Error("A chave da API do Claude ainda não foi configurada no Netlify.");
-  const response = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: {
-      "x-api-key": key,
-      "anthropic-version": "2023-06-01",
-      "content-type": "application/json"
-    },
-    body: JSON.stringify({
-      model: MODEL,
-      max_tokens,
-      system,
-      messages
-    })
+  anthropic ||= new Anthropic();
+  const response = await anthropic.messages.create({
+    model: MODEL,
+    max_tokens,
+    system,
+    messages
   });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const message = data?.error?.message || `A API do Claude respondeu com status ${response.status}.`;
-    throw new Error(message);
-  }
-  return (data.content || []).filter(x => x.type === "text").map(x => x.text).join("\n").trim();
+  return (response.content || []).filter(x => x.type === "text").map(x => x.text).join("\n").trim();
 }
 
 export default async (request) => {
@@ -58,7 +47,9 @@ export default async (request) => {
       const messages = body.messages.map(m => ({
         role: m.role === "assistant" ? "assistant" : "user",
         content: String(m.content || "").slice(0, 6000)
-      }));
+      })).filter(m => m.content.trim());
+      while (messages.length && messages[0].role !== "user") messages.shift();
+      if (!messages.length) return json({ error: "Conversa inválida." }, 400);
       const text = await askClaude({ system: SYSTEM_PROMPT, messages, max_tokens: 700 });
       return json({ text });
     }
@@ -113,6 +104,9 @@ export default async (request) => {
     return json({ error: "Ação não reconhecida." }, 400);
   } catch (error) {
     console.error("Estagia+ API error:", error);
-    return json({ error: error.message || "Erro interno ao processar a solicitação." }, 500);
+    if (error instanceof Anthropic.APIError) {
+      return json({ error: "A IA não conseguiu responder agora. Tenta de novo em instantes." }, 502);
+    }
+    return json({ error: "Erro interno ao processar a solicitação." }, 500);
   }
 };
